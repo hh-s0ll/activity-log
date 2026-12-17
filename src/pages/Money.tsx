@@ -67,7 +67,7 @@ export function Money() {
       </div>
 
       {shown.length === 0 && <p className="muted">해당하는 항목이 없어요.</p>}
-      <div className="grid" style={{ '--min': '420px' } as React.CSSProperties}>
+      <div className="grid" style={{ '--min': '420px', alignItems: 'stretch' } as React.CSSProperties}>
         {shown.map(({ a, ps, ev }) => (
           <section key={a.id} id={`m-${a.id}`} className="card stack" style={{ '--gap': '14px', scrollMarginTop: 16, outline: a.id === focus ? '2px solid var(--acc)' : undefined } as React.CSSProperties}>
             <div className="row" style={{ padding: 0, alignItems: 'start' }}>
@@ -80,7 +80,8 @@ export function Money() {
             ))}
             <button className="link" onClick={() => run(() => save('payments', newPayment(a.id)))}>+ 이 활동에 입금 건 추가</button>
             {ps.length > 1 && <div className="row num" style={{ borderTop: '1px solid var(--divider)', paddingTop: 10 }}><b>합계</b><b style={{ fontSize: 20 }}>{won(total(ps, 'net'))}원</b></div>}
-            <EvidenceBox a={a} ev={ev} missing={ev.length === 0 && ps.some((p) => p.paid_at)} />
+            {/* 증빙 칸은 카드 맨 아래에 붙여서, 같은 줄 카드끼리 높이와 위치가 맞아요. */}
+            <div style={{ marginTop: 'auto' }}><EvidenceBox a={a} ev={ev} missing={ev.length === 0 && ps.some((p) => p.paid_at)} /></div>
           </section>
         ))}
       </div>
@@ -98,8 +99,19 @@ function PaymentEditor({ p, onSave, onDelete }: { p: Payment; onSave: (p: Paymen
   const num = (v: string) => Math.max(0, Math.floor(Number(v.replace(/[^\d]/g, '')) || 0))
   const h = Math.floor(x.minutes / 60), mi = x.minutes % 60
 
+  const name = x.label || (x.kind === 'hourly' ? `${h}시간${mi ? ` ${mi}분` : ''} × ${won(x.hourly_rate)}원` : '금액')
+
   return (
-    <div className="pay stack" style={{ '--gap': '12px' } as React.CSSProperties}>
+    // 평소엔 한 줄 요약, 눌러야 입력칸이 펼쳐져요. 금액이 비어 있는 새 입금 건은 펼친 채로 시작해요.
+    <details className="pay" open={!p.amount && !p.minutes}>
+      <summary>
+        <span className="stack" style={{ '--gap': '2px', minWidth: 0 } as React.CSSProperties}>
+          <span style={{ fontWeight: 600 }}>{name}</span>
+          <span className="muted" style={{ fontSize: 13 }}>{x.paid_at ? `${x.paid_at} 입금` : '입금 전'}{m.tax > 0 && <span className="warn"> · 세금 −{won(m.tax)}원</span>}</span>
+        </span>
+        <b className="num" style={{ fontSize: 18 }}>{won(m.net)}원</b>
+      </summary>
+      <div className="stack" style={{ '--gap': '12px', paddingTop: 12 } as React.CSSProperties}>
       <div className="two">
         <label className="lbl">항목명<input className="f" placeholder="예: 상금, 근로" value={x.label} onChange={(e) => edit({ label: e.target.value })} onBlur={() => commit()} /></label>
         <label className="lbl">계산 방식<select className="f" value={x.kind} onChange={(e) => commit({ kind: e.target.value as Payment['kind'] })}><option value="fixed">고정 금액</option><option value="hourly">시간 × 시급</option></select></label>
@@ -136,7 +148,8 @@ function PaymentEditor({ p, onSave, onDelete }: { p: Payment; onSave: (p: Paymen
         {m.tax < 0 && <div className="warn" style={{ fontSize: 13 }}>실수령액이 세전 금액보다 커요. 금액을 확인해 주세요.</div>}
       </div>
       <button className="link" style={{ color: 'var(--warn)', alignSelf: 'start' }} onClick={onDelete}>이 입금 건 삭제</button>
-    </div>
+      </div>
+    </details>
   )
 }
 
