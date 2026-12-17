@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate, NavLink, Outlet, useOutletContext } from 'react-router-dom'
 import { demo, getSession, loadAll, onAuthChange, signOut, type Data } from './api.ts'
-import { errText } from './util.ts'
+import { currentSemester, errText } from './util.ts'
 
 export interface Ctx {
   data: Data
@@ -18,7 +18,7 @@ export function Layout() {
   const [session, setSession] = useState<unknown>(undefined)
   const [data, setData] = useState<Data | null>(null)
   const [err, setErr] = useState('')
-  const [semester, setSemester] = useState('')
+  const [semester, setSemester] = useState(currentSemester)
 
   useEffect(() => {
     getSession().then(setSession)
@@ -30,8 +30,8 @@ export function Layout() {
   }, [])
   useEffect(() => { if (session) reload() }, [session, reload])
 
-  const semesters = useMemo(() => [...new Set(data?.activities.map((a) => a.semester))].sort().reverse(), [data])
-  useEffect(() => { if (!semester && semesters[0]) setSemester(semesters[0]) }, [semester, semesters])
+  // 데이터가 없어도 이번 학기는 항상 목록에 있어요 (새 학기가 시작되면 자동으로 넘어감).
+  const semesters = useMemo(() => [...new Set([currentSemester(), ...(data?.activities.map((a) => a.semester) ?? [])])].sort().reverse(), [data])
 
   const run = useCallback(async (fn: () => Promise<unknown>) => {
     setErr('')

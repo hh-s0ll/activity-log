@@ -5,7 +5,7 @@ import { calc, won } from '../calc.ts'
 import { SemesterSelect, useCtx } from '../Layout.tsx'
 import { seed } from '../seed.ts'
 import { CATEGORIES, RESULTS, STATUSES, type Activity } from '../types.ts'
-import { bySemester, dday, hours, md } from '../util.ts'
+import { bySemester, currentSemester, dday, hours, md } from '../util.ts'
 
 type SortKey = 'title' | 'deadline' | 'net'
 
@@ -120,7 +120,7 @@ function ActivityForm({ initial, semester, onClose, onSave, onDelete }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [a, setA] = useState<Activity>(initial ?? {
-    id: crypto.randomUUID(), title: '', category: '교내 공모전', semester: semester || defaultSemester(), status: '준비',
+    id: crypto.randomUUID(), title: '', category: '교내 공모전', semester: semester || currentSemester(), status: '준비',
     result: null, award_name: null, deadline: null, announce_date: null, link: null, memo: null, is_public: false,
   })
   useEffect(() => { ref.current?.showModal() }, [])
@@ -157,9 +157,4 @@ function ActivityForm({ initial, semester, onClose, onSave, onDelete }: {
       </form>
     </dialog>
   )
-}
-
-function defaultSemester() {
-  const d = new Date()
-  return `${d.getFullYear()}-${d.getMonth() < 6 ? 1 : 2}`
 }

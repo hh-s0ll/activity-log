@@ -17,3 +17,9 @@ export function bySemester(d: Data, semester: string): Data {
   const ids = new Set(activities.map((a) => a.id))
   return { activities, payments: d.payments.filter((p) => ids.has(p.activity_id)), evidence: d.evidence.filter((e) => ids.has(e.activity_id)) }
 }
+
+/** 오늘이 속한 학기. 3~8월은 1학기, 9~12월은 2학기, 1~2월은 전년도 2학기(겨울방학). */
+export function currentSemester(d = new Date()) {
+  const y = d.getFullYear(), m = d.getMonth() + 1
+  return m <= 2 ? `${y - 1}-2` : m <= 8 ? `${y}-1` : `${y}-2`
+}
