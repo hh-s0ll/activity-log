@@ -48,6 +48,8 @@ create table evidence (
 alter table activities enable row level security;
 alter table payments enable row level security;
 alter table evidence enable row level security;
+-- 새 테이블 자동 API 권한을 꺼둔 프로젝트에서도 동작하도록 직접 허용 (읽기·쓰기 범위는 위 RLS가 막아요)
+grant select, insert, update, delete on activities, payments, evidence to authenticated;
 create policy own on activities for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy own on payments for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy own on evidence for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
