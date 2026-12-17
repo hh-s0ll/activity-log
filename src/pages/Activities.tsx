@@ -4,7 +4,8 @@ import { remove, save, saveMany } from '../api.ts'
 import { calc, won } from '../calc.ts'
 import { SemesterSelect, useCtx } from '../Layout.tsx'
 import { seed } from '../seed.ts'
-import { CATEGORIES, RESULTS, STATUSES, type Activity } from '../types.ts'
+import { EvidenceBox } from './Money.tsx'
+import { CATEGORIES, RESULTS, STATUSES, type Activity, type Evidence } from '../types.ts'
 import { bySemester, currentSemester, dday, hours, md } from '../util.ts'
 
 type SortKey = 'title' | 'deadline' | 'net'
@@ -102,6 +103,7 @@ export function Activities() {
           key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           semester={semester}
+          evidence={editing === 'new' ? [] : data.evidence.filter((e) => e.activity_id === editing.id)}
           onClose={close}
           onSave={(a) => run(() => save('activities', a)).then(close)}
           onDelete={(a) => {
@@ -115,8 +117,8 @@ export function Activities() {
   )
 }
 
-function ActivityForm({ initial, semester, onClose, onSave, onDelete }: {
-  initial: Activity | null; semester: string; onClose: () => void; onSave: (a: Activity) => void; onDelete: (a: Activity) => void
+function ActivityForm({ initial, semester, evidence, onClose, onSave, onDelete }: {
+  initial: Activity | null; semester: string; evidence: Evidence[]; onClose: () => void; onSave: (a: Activity) => void; onDelete: (a: Activity) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [a, setA] = useState<Activity>(initial ?? {
@@ -149,6 +151,11 @@ function ActivityForm({ initial, semester, onClose, onSave, onDelete }: {
         </div>
         <label className="lbl">공고 링크<input className="f" type="url" placeholder="https://" {...text('link')} /></label>
         <label className="lbl">메모<textarea className="f" {...text('memo')} /></label>
+        <div className="lbl">증빙 (상장 · 확인서 · 입금 내역)
+          {initial
+            ? <EvidenceBox a={initial} ev={evidence} missing={false} defaultKind={initial.result ? '상장' : '확인서'} />
+            : <span className="muted" style={{ fontWeight: 400 }}>저장한 뒤 다시 열면 파일을 올릴 수 있어요.</span>}
+        </div>
         <label className="check"><input type="checkbox" checked={a.is_public} onChange={(e) => set('is_public', e.target.checked)} />공개 포트폴리오에 표시 (수상·선정일 때만 나와요)</label>
         <div className="bar" style={{ justifyContent: 'space-between', marginTop: 8 }}>
           {initial ? <button type="button" className="btn danger" onClick={() => onDelete(a)}>삭제</button> : <span />}

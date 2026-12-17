@@ -142,9 +142,9 @@ function PaymentEditor({ p, onSave, onDelete }: { p: Payment; onSave: (p: Paymen
 
 const isImage = (name: string) => /\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(name)
 
-function EvidenceBox({ a, ev, missing }: { a: Activity; ev: Evidence[]; missing: boolean }) {
+export function EvidenceBox({ a, ev, missing, defaultKind = '입금 내역' }: { a: Activity; ev: Evidence[]; missing: boolean; defaultKind?: EvidenceKind }) {
   const { run } = useCtx()
-  const [kind, setKind] = useState<EvidenceKind>('입금 내역')
+  const [kind, setKind] = useState<EvidenceKind>(defaultKind)
   const [over, setOver] = useState(false)
   const upload = (files: FileList | null) => files?.length && run(async () => { for (const f of files) await uploadEvidence(f, a.id, null, kind) })
 
